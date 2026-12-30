@@ -1,0 +1,35 @@
+{
+  "package": "com.trafficband.light",
+  "name": "红绿灯",
+  "versionName": "1.3.5",
+  "versionCode": 33,
+  "minPlatformVersion": 1200,
+  "icon": "/common/logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    {
+      "name": "system.interconnect"
+    },
+    {
+      "name": "system.brightness"
+    },
+    {
+      "name": "system.sensor"
+    }
+  ],
+  "config": {
+    "logLevel": "error",
+    "designWidth": 192
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  },
+  "minAPILevel": 1
+}

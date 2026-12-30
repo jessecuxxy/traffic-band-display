@@ -1,0 +1,654 @@
+<template>
+  <div class="page" @longpress="cycleOrientation">
+    <!-- 0: portrait -->
+    <stack if="{{ !introImg && orientation === 0 }}" class="screen" style="opacity: {{ liveOpacity }};">
+      <image src="{{ rImg }}" style="left:44px;top:66px;width:104px;height:104px;object-fit:contain;"></image>
+      <image src="{{ yImg }}" style="left:44px;top:167px;width:104px;height:104px;object-fit:contain;"></image>
+      <image src="{{ gImg }}" style="left:44px;top:268px;width:104px;height:104px;object-fit:contain;"></image>
+      <image if="{{ dirImg }}" src="{{ dirImg }}" style="left:41px;top:31px;width:110px;height:32px;object-fit:contain;"></image>
+      <image src="{{ tImg }}" style="left:57px;top:390px;width:35px;height:58px;object-fit:contain;"></image>
+      <image src="{{ uImg }}" style="left:100px;top:390px;width:35px;height:58px;object-fit:contain;"></image>
+    </stack>
+
+    <!-- 1: landscape, one side -->
+    <stack if="{{ !introImg && orientation === 1 }}" class="screen" style="opacity: {{ liveOpacity }};">
+      <image src="{{ rImg }}" style="left:51px;top:17px;width:96px;height:96px;object-fit:contain;"></image>
+      <image src="{{ yImg }}" style="left:51px;top:112px;width:96px;height:96px;object-fit:contain;"></image>
+      <image src="{{ gImg }}" style="left:51px;top:207px;width:96px;height:96px;object-fit:contain;"></image>
+      <image if="{{ dirImg }}" src="{{ dirImg }}" style="left:18px;top:121px;width:29px;height:100px;object-fit:contain;"></image>
+      <image src="{{ tImg }}" style="left:52px;top:330px;width:78px;height:47px;object-fit:contain;"></image>
+      <image src="{{ uImg }}" style="left:52px;top:383px;width:78px;height:47px;object-fit:contain;"></image>
+    </stack>
+
+    <!-- 2: portrait inverted -->
+    <stack if="{{ !introImg && orientation === 2 }}" class="screen" style="opacity: {{ liveOpacity }};">
+      <image src="{{ rImg }}" style="left:44px;top:320px;width:104px;height:104px;object-fit:contain;"></image>
+      <image src="{{ yImg }}" style="left:44px;top:219px;width:104px;height:104px;object-fit:contain;"></image>
+      <image src="{{ gImg }}" style="left:44px;top:118px;width:104px;height:104px;object-fit:contain;"></image>
+      <image if="{{ dirImg }}" src="{{ dirImg }}" style="left:41px;top:427px;width:110px;height:32px;object-fit:contain;"></image>
+      <image src="{{ tImg }}" style="left:100px;top:42px;width:35px;height:58px;object-fit:contain;"></image>
+      <image src="{{ uImg }}" style="left:57px;top:42px;width:35px;height:58px;object-fit:contain;"></image>
+    </stack>
+
+    <!-- 3: landscape, other side -->
+    <stack if="{{ !introImg && orientation === 3 }}" class="screen" style="opacity: {{ liveOpacity }};">
+      <image src="{{ rImg }}" style="left:45px;top:377px;width:96px;height:96px;object-fit:contain;"></image>
+      <image src="{{ yImg }}" style="left:45px;top:282px;width:96px;height:96px;object-fit:contain;"></image>
+      <image src="{{ gImg }}" style="left:45px;top:187px;width:96px;height:96px;object-fit:contain;"></image>
+      <image if="{{ dirImg }}" src="{{ dirImg }}" style="left:145px;top:269px;width:29px;height:100px;object-fit:contain;"></image>
+      <image src="{{ tImg }}" style="left:62px;top:113px;width:78px;height:47px;object-fit:contain;"></image>
+      <image src="{{ uImg }}" style="left:62px;top:60px;width:78px;height:47px;object-fit:contain;"></image>
+    </stack>
+
+    <!-- startup intro: 39 pre-rendered landscape frames, rotated into the 192x490 panel -->
+    <stack if="{{ introImg }}" class="screen">
+      <image src="{{ introImg }}" style="left:0;top:0;width:192px;height:490px;object-fit:fill;"></image>
+    </stack>
+  </div>
+</template>
+
+<script>
+import interconnect from '@system.interconnect'
+import brightness from '@system.brightness'
+import sensor from '@system.sensor'
+
+const STALE_MS = 12000
+const ZERO_HOLD_MS = 2500
+const VERSION = 'v1.3'
+
+let conn = null
+let resolved = null
+
+function resolveInterconnect() {
+  if (resolved && typeof resolved.instance === 'function') {
+    return resolved
+  }
+  try {
+    const mod = require('@system.interconnect')
+    if (mod && typeof mod.instance === 'function') {
+      resolved = mod
+      return resolved
+    }
+  } catch (e) {
+    console.log('require interconnect failed: ' + e)
+  }
+  if (interconnect && typeof interconnect.instance === 'function') {
+    resolved = interconnect
+    return resolved
+  }
+  return null
+}
+
+function decodeText(res) {
+  let raw = res
+  if (res && typeof res === 'object') {
+    if (res.data !== undefined) {
+      raw = res.data
+    } else if (res.message !== undefined) {
+      raw = res.message
+    }
+  }
+  if (typeof raw === 'string') {
+    return raw
+  }
+  if (raw && typeof raw === 'object') {
+    if (typeof raw.byteLength === 'number') {
+      const bytes = new Uint8Array(raw)
+      let out = ''
+      for (let i = 0; i < bytes.length; i++) {
+        out += String.fromCharCode(bytes[i])
+      }
+      return out
+    }
+    try {
+      return JSON.stringify(raw)
+    } catch (e) {
+      return ''
+    }
+  }
+  return ''
+}
+
+export default {
+  private: {
+    linked: false,
+    hasData: false,
+    remaining: 0,
+    baseRemaining: 0,
+    lastSyncAt: 0,
+    lastRxAt: 0,
+    phase: 0,
+    phaseEndsAt: 0,
+    dirValue: 0,
+    durRed: 45,
+    durGreen: 35,
+    durYellow: 2,
+
+    rImg: '/common/l0.png',
+    yImg: '/common/l0.png',
+    gImg: '/common/l0.png',
+    tImg: '/common/d0_10.png',
+    uImg: '/common/d0_10.png',
+    dirImg: '',
+
+    orientation: 0,
+    mode: 0,
+    candidate: -1,
+    since: 0,
+    samples: 0,
+    lastSample: 0,
+    active: false,
+
+    // Start on an intro frame from the very first render so the live UI can
+    // never flash for a few frames before the animation appears.
+    introImg: '/common/intro/f00.jpg',
+    introIdx: 0,
+    introPlayed: false,
+    introTimer: null,
+    liveOpacity: 1,
+    liveFadeTimer: null,
+
+    tickTimer: null,
+    screenOn: false,
+    wantScreenOn: false,
+    lastKeepAt: 0
+  },
+
+  onShow() {
+    this.active = true
+    this.wantScreenOn = true
+    this.lastKeepAt = Date.now()
+    this.keepScreenOn(true)
+    this.connect()
+    this.startTick()
+    this.startOrientation()
+    this.paint()
+    if (this.introPlayed) {
+      this.stopIntro()
+      this.liveOpacity = 1
+    } else {
+      this.startIntro()
+    }
+  },
+
+  onHide() {
+    this.stopIntro()
+    this.introPlayed = false
+    this.active = false
+    this.wantScreenOn = false
+    this.keepScreenOn(false)
+    this.stopTick()
+    this.stopOrientation()
+  },
+
+  onDestroy() {
+    this.stopIntro()
+    this.active = false
+    this.wantScreenOn = false
+    this.keepScreenOn(false)
+    this.stopTick()
+    this.stopOrientation()
+    if (conn) {
+      conn.onmessage = null
+      conn.onopen = null
+      conn.onclose = null
+      conn.onerror = null
+    }
+    conn = null
+  },
+
+  /**
+   * Keep the display awake while the phone link is alive.
+   *
+   * setKeepScreenOn is re-asserted periodically from tick() (and on every
+   * incoming light/idle frame). Some band firmware times out the keep-awake
+   * flag even though setKeepScreenOn(true) succeeded once, which is exactly
+   * what made the display go dark after a few seconds of showing lights.
+   */
+  keepScreenOn(on) {
+    if (!on) {
+      this.wantScreenOn = false
+      if (!this.screenOn) {
+        return
+      }
+      this.screenOn = false
+      try {
+        if (brightness && typeof brightness.setKeepScreenOn === 'function') {
+          brightness.setKeepScreenOn({ keepScreenOn: false })
+        }
+      } catch (e) {
+        console.log('setKeepScreenOn(false) failed: ' + e)
+      }
+      return
+    }
+    this.wantScreenOn = true
+    this.applyKeepScreenOn()
+  },
+
+  applyKeepScreenOn() {
+    if (!this.active || !this.wantScreenOn) {
+      return
+    }
+    try {
+      if (brightness && typeof brightness.setKeepScreenOn === 'function') {
+        brightness.setKeepScreenOn({ keepScreenOn: true })
+        this.screenOn = true
+        this.lastKeepAt = Date.now()
+      }
+    } catch (e) {
+      this.screenOn = false
+      console.log('setKeepScreenOn(true) failed: ' + e)
+    }
+  },
+
+  connect() {
+    const mod = resolveInterconnect()
+    if (!mod) {
+      this.linked = false
+      this.hasData = false
+      this.keepScreenOn(false)
+      this.paint()
+      return
+    }
+    try {
+      conn = mod.instance()
+      if (!conn || typeof conn.send !== 'function') {
+        this.linked = false
+        this.hasData = false
+        this.keepScreenOn(false)
+        this.paint()
+        return
+      }
+      conn.onopen = () => {
+        this.wantScreenOn = true
+        this.applyKeepScreenOn()
+        this.sendHello()
+      }
+      conn.onmessage = (res) => {
+        this.handleIncoming(res)
+      }
+      conn.onclose = () => {
+        this.linked = false
+        this.hasData = false
+        this.keepScreenOn(false)
+        this.paint()
+      }
+      conn.onerror = () => {
+        this.linked = false
+        this.hasData = false
+        this.keepScreenOn(false)
+        this.paint()
+      }
+      this.sendHello()
+    } catch (e) {
+      conn = null
+      this.linked = false
+      this.hasData = false
+      this.keepScreenOn(false)
+      this.paint()
+    }
+  },
+
+  sendHello() {
+    if (!conn || typeof conn.send !== 'function') {
+      return
+    }
+    try {
+      conn.send({
+        data: { t: 'hello', v: 1 },
+        success: function () {},
+        fail: function () {}
+      })
+    } catch (e) {
+      console.log('send hello failed: ' + e)
+    }
+  },
+
+  sendAck() {
+    if (!conn || typeof conn.send !== 'function') {
+      return
+    }
+    try {
+      conn.send({
+        data: { t: 'ack' },
+        success: function () {},
+        fail: function () {}
+      })
+    } catch (e) {
+      console.log('send ack failed: ' + e)
+    }
+  },
+
+  handleIncoming(res) {
+    const text = decodeText(res)
+    if (!text) {
+      return
+    }
+    let msg = null
+    try {
+      msg = JSON.parse(text)
+    } catch (e) {
+      return
+    }
+    if (!msg || typeof msg !== 'object') {
+      return
+    }
+    this.linked = true
+    this.lastRxAt = Date.now()
+
+    if (msg.t === 'sleep') {
+      this.stopIntro()
+      this.introPlayed = false
+      this.hasData = false
+      this.wantScreenOn = false
+      this.keepScreenOn(false)
+      this.sendAck()
+      this.paint()
+      return
+    }
+
+    if (msg.t === 'light') {
+      const color = msg.c === 'red' || msg.c === 'yellow' || msg.c === 'green' ? msg.c : ''
+      if (!color) {
+        this.hasData = false
+        this.paint()
+        return
+      }
+      let n = parseInt(msg.n, 10)
+      if (isNaN(n) || n < 0) {
+        n = 0
+      }
+      if (n > 999) {
+        n = 999
+      }
+      let d = parseInt(msg.d, 10)
+      if (isNaN(d) || d < 1 || d > 4) {
+        d = 0
+      }
+      // Durations learned by the phone. The band keeps these so it can keep
+      // cycling even when the phone app is frozen in the background.
+      let dr = parseInt(msg.dr, 10)
+      let dg = parseInt(msg.dg, 10)
+      let dy = parseInt(msg.dy, 10)
+      if (dr > 0) this.durRed = Math.min(180, dr)
+      if (dg > 0) this.durGreen = Math.min(180, dg)
+      if (dy > 0) this.durYellow = Math.min(20, dy)
+      this.phase = color === 'red' ? 1 : (color === 'yellow' ? 2 : 3)
+      this.dirValue = d
+      this.remaining = n
+      this.phaseEndsAt = Date.now() + n * 1000
+      this.lastSyncAt = Date.now()
+      this.hasData = true
+      this.keepScreenOn(true)
+      this.sendAck()
+      this.paint()
+      return
+    }
+
+    if (msg.t === 'idle') {
+      // Do NOT clear an established phase: when ColorOS freezes the phone app
+      // the phone may stop sending; the band must continue its local cycle.
+      // idle only turns an empty display into a waiting display.
+      if (!this.hasData) {
+        this.hasData = false
+      }
+      this.keepScreenOn(true)
+      this.sendAck()
+      this.paint()
+      return
+    }
+
+    this.paint()
+  },
+
+  /* ---- startup intro ---------------------------------------------------- */
+  // 39 JPEG frames at 15 fps = 2.6 s. The frames are authored for the
+  // landscape view and pre-rotated into the 192x490 logical panel, so the
+  // viewer sees the 490x192 animation while holding the band horizontally.
+  // After the intro the live UI takes over (which may show red/yellow if
+  // that is the real current signal).
+  startIntro() {
+    if (this.introPlayed) {
+      return
+    }
+    this.introPlayed = true
+    this.introIdx = 0
+    this.liveOpacity = 1
+    this.introImg = '/common/intro/f00.jpg'
+    this.scheduleIntro(1)
+  },
+
+  scheduleIntro(next) {
+    if (this.introTimer) {
+      clearTimeout(this.introTimer)
+      this.introTimer = null
+    }
+    if (next >= 44) {
+      this.finishIntro()
+      return
+    }
+    this.introTimer = setTimeout(() => {
+      this.introIdx = next
+      this.introImg = '/common/intro/f' + (next < 10 ? '0' + next : '' + next) + '.jpg'
+      this.scheduleIntro(next + 1)
+    }, 67)
+  },
+
+  // 44 frames = 39 animation frames + 5 fade-to-black frames. Then fade the
+  // live UI in from black, so the layout/countdown change is a soft, intentional
+  // handoff instead of a hard cut.
+  finishIntro() {
+    if (this.introTimer) {
+      clearTimeout(this.introTimer)
+      this.introTimer = null
+    }
+    this.introImg = ''
+    this.liveOpacity = 0
+    this.fadeLiveIn(0)
+  },
+
+  fadeLiveIn(step) {
+    if (this.liveFadeTimer) {
+      clearTimeout(this.liveFadeTimer)
+      this.liveFadeTimer = null
+    }
+    if (step >= 8) {
+      this.liveOpacity = 1
+      return
+    }
+    this.liveFadeTimer = setTimeout(() => {
+      this.liveOpacity = (step + 1) / 8
+      this.fadeLiveIn(step + 1)
+    }, 38)
+  },
+
+  stopIntro() {
+    if (this.introTimer) {
+      clearTimeout(this.introTimer)
+      this.introTimer = null
+    }
+    if (this.liveFadeTimer) {
+      clearTimeout(this.liveFadeTimer)
+      this.liveFadeTimer = null
+    }
+    if (this.introImg) {
+      this.introImg = ''
+    }
+    this.liveOpacity = 1
+  },
+
+  /* ---- automatic screen orientation ------------------------------------ */
+  startOrientation() {
+    try {
+      sensor.subscribeAccelerometer({
+        interval: 'normal',
+        callback: s => {
+          if (this.active && this.mode === 0) {
+            this.sense(s)
+          }
+        },
+        fail: function () {}
+      })
+    } catch (e) {
+      // No accelerometer: stay in the last/default orientation.
+    }
+  },
+
+  stopOrientation() {
+    try {
+      sensor.unsubscribeAccelerometer()
+    } catch (e) {}
+  },
+
+  sense(s) {
+    if (!s || this.mode !== 0) {
+      return
+    }
+    let x = Number(s.x)
+    let y = Number(s.y)
+    let z = Number(s.z)
+    let len = Math.sqrt(x * x + y * y + z * z)
+    if (!(len > 0) || !isFinite(len) || Math.abs(z) / len > 0.81 ||
+        Math.max(Math.abs(x), Math.abs(y)) < 1.55 * Math.min(Math.abs(x), Math.abs(y))) {
+      this.candidate = -1
+      return
+    }
+    let d = Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 0 : 2)
+    let now = Date.now()
+    if (this.candidate !== d || now - this.lastSample > 600 || now < this.lastSample) {
+      this.candidate = d
+      this.since = now
+      this.samples = 0
+    }
+    this.lastSample = now
+    this.samples++
+    if (this.samples >= 4 && now - this.since >= 600 && this.orientation !== d) {
+      this.applyOrientation(d)
+    }
+  },
+
+  applyOrientation(o) {
+    this.orientation = o
+    this.paint()
+  },
+
+  /** Long press: auto -> fixed 0/1/2/3 -> auto. */
+  cycleOrientation() {
+    this.mode = (this.mode + 1) % 5
+    this.candidate = -1
+    this.samples = 0
+    if (this.mode > 0) {
+      this.applyOrientation(this.mode - 1)
+    } else {
+      this.lastSample = 0
+    }
+  },
+
+  startTick() {
+    if (this.tickTimer) {
+      return
+    }
+    const loop = () => {
+      this.tickTimer = setTimeout(() => {
+        this.tickTimer = null
+        this.tick()
+        loop()
+      }, 250)
+    }
+    loop()
+  },
+
+  stopTick() {
+    if (this.tickTimer) {
+      clearTimeout(this.tickTimer)
+      this.tickTimer = null
+    }
+  },
+
+  tick() {
+    const now = Date.now()
+    // Re-assert keep-screen-on while the band app is in use. The display must
+    // stay awake as long as the phone/band link is in the car, even during
+    // long gaps without new light frames. Only sleep/close/hide turn it off.
+    if (this.active && this.wantScreenOn && now - this.lastKeepAt >= 2000) {
+      this.applyKeepScreenOn()
+    }
+    if (this.hasData) {
+      // Local phase predictor. High德/phone frames reset phaseEndsAt whenever
+      // they arrive; between frames (including when the phone app is frozen)
+      // the band cycles red -> green -> yellow -> red using the learned
+      // durations. This keeps a countdown visible continuously while connected.
+      let guard = 0
+      while (now >= this.phaseEndsAt && guard++ < 12) {
+        this.phase = this.nextPhase(this.phase)
+        this.phaseEndsAt += this.durationOf(this.phase) * 1000
+      }
+      const next = Math.max(1, Math.ceil((this.phaseEndsAt - now) / 1000))
+      if (next !== this.remaining) {
+        this.remaining = next
+        this.paint()
+      }
+    } else if (this.linked && this.lastRxAt > 0 && now - this.lastRxAt > STALE_MS) {
+      // Link stale before any light was ever received: keep waiting, screen on.
+      this.linked = false
+    }
+  },
+
+  nextPhase(phase) {
+    if (phase === 1) return 3 // red -> green
+    if (phase === 3) return 2 // green -> yellow
+    return 1 // yellow -> red
+  },
+
+  durationOf(phase) {
+    if (phase === 1) return Math.max(1, this.durRed)
+    if (phase === 3) return Math.max(1, this.durGreen)
+    return Math.max(1, this.durYellow)
+  },
+
+  paint() {
+    const o = this.orientation
+    let r = '/common/l0.png'
+    let y = '/common/l0.png'
+    let g = '/common/l0.png'
+    if (this.hasData) {
+      if (this.phase === 1) {
+        r = '/common/l1.png'
+      } else if (this.phase === 2) {
+        y = '/common/l2.png'
+      } else if (this.phase === 3) {
+        g = '/common/l3.png'
+      }
+    }
+    this.rImg = r
+    this.yImg = y
+    this.gImg = g
+
+    if (this.hasData) {
+      const n = Math.max(0, Math.min(99, this.remaining))
+      this.tImg = '/common/d' + o + '_' + Math.floor(n / 10) + '.png'
+      this.uImg = '/common/d' + o + '_' + (n % 10) + '.png'
+      const di = this.dirValue >= 1 && this.dirValue <= 4 ? this.dirValue : 5
+      this.dirImg = '/common/dir' + di + '_' + o + '.png'
+    } else {
+      this.tImg = '/common/d' + o + '_10.png'
+      this.uImg = '/common/d' + o + '_10.png'
+      this.dirImg = ''
+    }
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 192px;
+  height: 490px;
+  background-color: #000000;
+}
+
+.screen {
+  width: 192px;
+  height: 490px;
+  background-color: #000000;
+}
+</style>

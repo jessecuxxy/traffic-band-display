@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.log('traffic band app created')
+  },
+  onDestroy() {
+    console.log('traffic band app destroyed')
+  }
+}
+</script>

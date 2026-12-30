@@ -1,0 +1,20 @@
+{
+  "name": "traffic-band-display",
+  "version": "1.3.5",
+  "description": "Xiaomi Smart Band 9 Vela quick app: live traffic-light countdown display",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "scripts": {
+    "start": "node node_modules/aiot-toolkit/lib/bin.js start --watch --open-nuttx",
+    "build": "node node_modules/aiot-toolkit/lib/bin.js build",
+    "release": "node node_modules/aiot-toolkit/lib/bin.js release",
+    "watch": "node node_modules/aiot-toolkit/lib/bin.js watch --open-nuttx"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "^2.0.5"
+  },
+  "browserslist": [
+    "chrome 65"
+  ]
+}

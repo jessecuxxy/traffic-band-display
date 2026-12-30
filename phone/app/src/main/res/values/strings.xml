@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">车用红绿灯</string>
+    <string name="notification_channel">手环红绿灯</string>
+    <string name="notification_channel_desc">保持手环红绿灯显示服务运行</string>
+    <string name="notification_title">手环红绿灯正在运行</string>
+    <string name="notification_text">等待高德车机版的红绿灯数据</string>
+    <string name="car_mode_label">车用红绿灯·车机联动</string>
+</resources>

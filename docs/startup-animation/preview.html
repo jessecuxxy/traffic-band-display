@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一路绿灯 · Green Wave — 小米手环 9 启动动效</title>
+<style>
+  :root{--bg:#050908;--panel:#0c1210;--line:#1f3029;--text:#f1fbf5;--dim:#93aa9e;--green:#35e69b;--green2:#9bf7cd;--gold:#f6c66b;--gold2:#ffe0a6}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 78% 0%,#1a1509 0,#0a120e 36%,#050908 70%,#040605 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  .wrap{max-width:1120px;margin:0 auto;padding:46px 28px 80px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+  h1{font-size:40px;letter-spacing:.02em;margin:0 0 8px;font-weight:700}
+  h1 span{color:var(--green)}
+  .sub{color:var(--dim);font-size:15px;line-height:1.8;margin-bottom:30px;max-width:820px}
+  .sub b{color:#d9f7e9;font-weight:600}
+  .stage{background:#000;border:1px solid #19281f;border-radius:18px;padding:16px;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 100px rgba(40,225,155,.07)}
+  .screen{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:490/192}
+  video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;color:var(--dim);font-size:13px}
+  .bar b{color:var(--text)}
+  button{appearance:none;border:1px solid #4a3d27;background:#17130c;color:#fff3dc;padding:9px 16px;border-radius:999px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--gold);color:#fff}
+  .tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #24372d;border-radius:999px;padding:5px 11px;color:var(--dim);font-size:12px;margin:0 8px 8px 0}
+  .tag i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .tag.gold i{background:var(--gold)}.tag.dim i{background:#42554b}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:30px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h2{font-size:17px;margin:0 0 16px;letter-spacing:.02em}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed #1e2c25}
+  .timeline li:last-child{border-bottom:0}
+  .timeline .t{color:var(--green);font-variant-numeric:tabular-nums;font-size:13px;padding-top:2px}
+  .timeline .d{font-size:13px;color:#d6e6de;line-height:1.72}
+  .timeline .d b{color:#fff;font-weight:600}
+  .timeline .d em{font-style:normal;color:var(--gold)}
+  .palette{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 20px}
+  .sw{width:88px}
+  .sw .c{height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.08)}
+  .sw small{display:block;color:var(--dim);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
+  .meta{font-size:13px;color:#cfe0d7;line-height:1.85}
+  .meta b{color:#fff}
+  .meta em{font-style:normal;color:var(--gold)}
+  img.board{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin-top:8px}
+  .note{font-size:12px;color:#849a8e;line-height:1.8;margin-top:18px}
+  .pill{display:inline-block;background:#101d17;border:1px solid #254033;border-radius:8px;padding:2px 8px;color:var(--green2);font-size:12px}
+  .foot{margin-top:30px;color:#71867a;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Xiaomi Smart Band 9 · Landscape Startup Concept · Green Wave</div>
+  <h1>一路绿灯 <span>·</span> Green Wave</h1>
+  <div class="sub">从全黑开始：一粒<b>翠绿余烬</b>先亮，绿环缓慢闭合，绿灯成为整个画面唯一的主角；红灯、黄灯只以<b>暗环 + 很轻的金色边缘反光</b>出现，不整灯点亮。金粉微粒、收尾星芒和琥珀金「↑ 一路绿灯」胶囊添一点吉庆——寓意<b>一路绿灯，一路顺风</b>。</div>
+
+  <div class="stage">
+    <div class="screen"><video id="v" src="startup-landscape.mp4" poster="keyframes/t2.42.png" autoplay muted loop playsinline controls></video></div>
+    <div class="bar">
+      <b>490 × 192</b> 逻辑分辨率（192 × 490 竖屏旋转）<span>·</span> 30 fps<span>·</span> 展开 2.6 s<span>·</span> 预览循环 5.4 s
+      <span style="flex:1"></span>
+      <button onclick="document.getElementById('v').currentTime=0;document.getElementById('v').play()">重播</button>
+    </div>
+  </div>
+
+  <div style="margin-top:22px">
+    <span class="tag"><i></i>绿 = 唯一主角 / 一路绿灯</span>
+    <span class="tag gold"><i></i>金 = 吉庆 / ↑ 一路绿灯 / 金粉星芒</span>
+    <span class="tag dim"><i></i>红/黄 = 暗环，不抢戏</span>
+    <span class="tag"><i></i>底部改为 ↑ 一路绿灯 · 纯黑底</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>动效时间线</h2>
+      <ul class="timeline">
+        <li><span class="t">0.00–0.22</span><span class="d"><b>黑场呼吸</b>：绿灯位置亮起一粒很小的翠绿余烬；画面仍是黑的。</span></li>
+        <li><span class="t">0.10–0.62</span><span class="d"><b>青绿光缝</b>：从绿灯位置向两侧铺开一条很薄的青绿/金色光缝。</span></li>
+        <li><span class="t">0.32–1.06</span><span class="d"><b>绿环 + 绿灯</b>：绿色灯环顺时针画满；绿灯从 0.74 放大到 1.0，由暗到亮；一圈绿色冲击波向外散开。</span></li>
+        <li><span class="t">0.55–1.12</span><span class="d"><b>红/黄暗环</b>：红灯、黄灯的暗色圆环依次出现，交代三灯结构——但<b>始终不点亮</b>。</span></li>
+        <li><span class="t">0.94 / 1.08</span><span class="d"><b>金色边缘反光</b>：红、黄暗环各扫过一道很轻的<em>金色</em>边缘高光；不出现整灯黄/红，避免误读相位。</span></li>
+        <li><span class="t">0.72 起</span><span class="d"><b>金粉微粒</b>：零星金色/翠绿小光点从绿灯周围缓慢上浮，不抢读秒。</span></li>
+        <li><span class="t">1.10–1.72</span><span class="d"><b>LED 试探</b>：读秒区先浮出很淡的 “88”，随即退场。</span></li>
+        <li><span class="t">1.34–1.84</span><span class="d"><b>真实读数</b>：数字从上往下扫出（两位错开 75 ms），带一条青白扫描亮边；定格翠白 “88”。</span></li>
+        <li><span class="t">1.52–2.06</span><span class="d"><b>金色「一路绿灯」胶囊</b>：从左侧 18 px 滑入 + 淡入；表面扫一道暖金高光；定格 “↑ 一路绿灯”。</span></li>
+        <li><span class="t">1.80–2.32</span><span class="d"><b>收尾星芒</b>：绿灯上亮起一颗柔和的四角金星；红灯进入约 2.1 s 的轻微呼吸。</span></li>
+        <li><span class="t">2.60–4.55</span><span class="d"><b>保持</b>：正式手环端在这里交回实时 UI；预览中停留 2 秒供观察。</span></li>
+        <li><span class="t">4.55–5.40</span><span class="d"><b>预览循环</b>：整体淡出回黑，再重播（正式实现不做这段淡出）。</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>视觉基调</h2>
+        <div class="palette">
+          <div class="sw"><div class="c" style="background:#35e69b;box-shadow:0 0 26px #35e69baa"></div><small>翠绿 #35E69B</small></div>
+          <div class="sw"><div class="c" style="background:#f6c66b;box-shadow:0 0 22px #f6c66b88"></div><small>吉金 #F6C66B</small></div>
+          <div class="sw"><div class="c" style="background:#f4fff9"></div><small>LED #F4FFF9</small></div>
+          <div class="sw"><div class="c" style="background:#1c2621"></div><small>暗环 #1C2621</small></div>
+          <div class="sw"><div class="c" style="background:#000;border-color:#333"></div><small>底色 #000000</small></div>
+        </div>
+        <div class="meta">
+          <b>绿灯是唯一高亮</b>：红灯/黄灯只在暗环上有一次金色边缘反光；没有红/黄整灯，不会和真实相位混淆。<br>
+          <b>吉庆感</b>：金粉、四角星芒、琥珀金「↑ 一路绿灯」胶囊；绿色主调 + 金色点缀，取“一路绿灯、金玉顺遂”的彩头，不靠大红大金。<br>
+          <b>运动曲线</b>：进入 <span class="pill">cubic-bezier(0.22, 1, 0.36, 1)</span>（快起慢收）；灯环 ease-in-out；元素错开 80–120 ms。<br>
+          <b>质感</b>：沿用现有灯珠/数字/胶囊素材；轻微扫描线、3% 暗角、很轻的颗粒（预览保留，手环端可省）。<br>
+          <b>结束示例</b>：绿灯 88 秒 / ↑ 一路绿灯（88 为启动动画固定值）。切到实时界面后替换成当时的真实灯色、读秒；底部胶囊在本预览中固定为「↑ 一路绿灯」。
+        </div>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <h2>手环端落地方式（建议）</h2>
+        <div class="meta">
+          不引入视频解码：现有 <b>l3（绿灯）</b> + <b>l0（红/黄暗环）</b> + <b>d0_x</b> + 新 <b>slogan_up.png（↑ 一路绿灯）</b>，再加 <b>Canvas 绿环/扫描线</b> 与 CSS opacity / translate / scale。<br>
+          光晕、金粉、星芒全部<b>预渲染 PNG</b>；灯环扫描可用 12 帧序列或 Canvas 逐帧圆弧；数字擦除用黑色遮罩下滑或 6 帧序列。<br>
+          金粉/星芒是可选的“吉利层”，对性能敏感时可以只保留 2–3 个光点或完全去掉；绿灯环 + 读数 + 金色胶囊已足够成立。<br>
+          预计新增资源 <b>80–120 KB</b>，2.6 s 内完成；结束后停掉动画计时器，只保留读秒和绿灯呼吸。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="font-size:18px;margin:34px 0 12px">关键帧总览</h2>
+  <img class="board" src="storyboard.png" alt="关键帧分镜">
+  <div class="note">这是动效预览；启动动画已落地到 RPK 1.3.5 并安装（39 帧动画 2.6s + 5 帧淡黑 + 实时 UI 淡入 0.3s；读秒 88；首帧即动画不闪屏）。后续想确认：① 2.6 秒是否合适；② 金粉/星芒要不要保留，还是更克制；③ 结尾“88 / ↑ 一路绿灯”里，88 是启动动画固定值，切到实时界面后会显示真实读秒；底部是要一直显示「↑ 一路绿灯」，还是实时界面恢复“直行/左转/右转/掉头”？④ 是否加很轻的振动（绿灯点亮 1 次 + 完成 1 次）；⑤ 红/黄暗环上的金色边缘反光保留吗（也可以完全暗掉）。</div>
+  <div class="foot">Traffic Band · Green Wave startup concept · 2026-12-30</div>
+</div>
+</body>
+</html>
