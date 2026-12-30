@@ -248,6 +248,7 @@ OPPO 自动指令：
 
 - 手机 APK：`dist/traffic-band-light-1.4.8.apk`
 - 手环 RPK：`dist/com.trafficband.light.release.1.3.5.rpk`
+- GitHub Release（APK / RPK 下载）：[v1.4.8-rpk1.3.5](https://github.com/jessecuxxy/traffic-band-display/releases/tag/v1.4.8-rpk1.3.5)
 
 步骤：
 
