@@ -11,6 +11,8 @@
 
 <sub>A DIY phone + Xiaomi Smart Band 9 traffic-light countdown display. No car modification, no root, no cloud.</sub>
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-35e69b.svg)](LICENSE)
+
 </div>
 
 > **状态**：个人 DIY / 实验性项目，已在真机跑通并做到日用版本。  
@@ -346,6 +348,17 @@ bash ../scripts/build.sh
 - [启动动画预览](docs/startup-animation/preview.html) — 本地打开可看视频/分镜/时间线
 - [NOTICE](NOTICE.md) — 第三方 SDK、BandPad、高德协议研究、素材归属
 - [LICENSE](LICENSE) — MIT
+
+---
+
+## 开源协作
+
+本项目以 **MIT License** 开源（第三方组件见 [NOTICE](NOTICE.md)）。
+
+- 欢迎 **Star / Issue / PR**：如果你有更好的高德广播适配、手环 UI、其他机型后台方案，欢迎提交。
+- 提交 PR 前请确保不包含签名私钥、keystore、密码、个人截图或未授权的第三方素材。
+- 高德车机版、小米手环/运动健康、OPPO ColorOS 的接口与行为可能随版本变化；适配新版本时请在 Issue 里附上版本号与广播字段（不要附个人行程）。
+- 本项目不是官方产品；请勿用于要求“100% 准确”或驾驶安全的场景。
 
 ---
 

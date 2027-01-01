@@ -41,3 +41,12 @@
 ## 6. 商标
 
 Xiaomi、小米手环、Mi Fitness、OPPO、ColorOS、高德、百度等名称和标识归各自权利人所有。本项目为个人自用改造，与上述公司没有官方关联或背书。
+
+## 许可范围（License scope）
+
+- 本仓库中由 TrafficBand contributors 编写的代码与文档，以根目录 `LICENSE` 的 **MIT License** 发布。
+- 下列第三方组件/素材不在此 MIT 许可范围内，版权归各自权利人；使用、修改、再分发前请自行确认授权：
+  - 小米 XMS 穿戴 SDK：`phone/app/libs/xms-wearable-lib_1.4_release.aar`。它仅用于本项目的互联功能演示；**不是开源组件**，不得单独抽取、转售或用于商业分发。若需公开/商业分发，请按小米官方流程获取授权；如权利人提出异议，请立即移除该文件并停止使用。
+  - BandPad 参考代码及其版权声明（MIT，见上）。
+  - 高德地图、小米、OPPO 等品牌与产品标识、界面素材的权利归各自公司所有。
+- 本仓库不包含任何签名私钥、keystore、密码或用户个人数据；`dist/` 与 GitHub Release 中的 APK/RPK 为本地测试签名构建产物，不构成官方发布。

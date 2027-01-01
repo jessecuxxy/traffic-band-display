@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license applies only to code written by the TrafficBand contributors.
-
-The Xiaomi wearable SDK (phone/app/libs/xms-wearable-lib_1.4_release.aar) is
-proprietary Xiaomi software and is not covered by this MIT license. See NOTICE.md.
-
-Parts of the phone-side wearable bridge and the Vela app structure were adapted
-from BandPad (https://github.com/fangzhengc/bandpad and
-https://github.com/zwj9527/bandpad-band9), copyright (c) 2026 BandPad contributors,
-under the MIT License. Their copyright notice is retained here.
